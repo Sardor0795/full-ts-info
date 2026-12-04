@@ -2399,7 +2399,8 @@ _.<span class="fn">chunk</span>([<span class="num">1</span>, <span class="num">2
               <h3>Mapped & Conditional Types</h3>
               <p>
                 <strong>Mapped types</strong> let you transform every property
-                in a type. They iterate over keys using <code>in keyof</code>:
+                in a type. They iterate over keys using <code>in keyof</code> — the type-level
+                version of a <code>for...in</code> loop over every property:
               </p>
 
               <pre><span class="cm">// Make all properties optional (this is how Partial works!)</span>
@@ -2756,13 +2757,13 @@ _.<span class="fn">chunk</span>([<span class="num">1</span>, <span class="num">2
 
               <pre>{
   <span class="str">"compilerOptions"</span>: {
-    <span class="cm">// Target JS version — "ES2022" for modern Node, "ES5" for old browsers</span>
+    <span class="cm">// Target JS version — "ES2022" is a safe modern choice ("ES5" was removed in TS 7)</span>
     <span class="str">"target"</span>: <span class="str">"ES2022"</span>,
 
-    <span class="cm">// Module system — "ESNext" for modern, "CommonJS" for Node</span>
+    <span class="cm">// Module system — "ESNext" for bundlers, "NodeNext" for Node.js</span>
     <span class="str">"module"</span>: <span class="str">"ESNext"</span>,
 
-    <span class="cm">// How TS finds modules — "bundler" for Vite/Webpack, "node" for Node</span>
+    <span class="cm">// How TS finds modules — "bundler" for Vite/Next.js ("node" was removed in TS 7)</span>
     <span class="str">"moduleResolution"</span>: <span class="str">"bundler"</span>,
 
     <span class="cm">// ALWAYS enable strict — it enables all strict checks</span>
@@ -2776,10 +2777,20 @@ _.<span class="fn">chunk</span>([<span class="num">1</span>, <span class="num">2
   }
 }</pre>
 
+              <p>
+                <strong>TypeScript 6.0 and 7.0 (2026):</strong> 7.0 is the compiler
+                rewritten in Go (often about 10x faster), and it <strong>removes</strong> the
+                options 6.0 deprecated: <code>target: "ES5"</code>,
+                <code>moduleResolution: "node"</code> (node10), <code>baseUrl</code>,
+                <code>outFile</code>, and the <code>amd</code>/<code>umd</code>/<code>system</code>
+                module values. Use <code>"bundler"</code> for Vite/Next.js and
+                <code>"module": "NodeNext"</code> for Node.js. Path aliases need only
+                <code>paths</code>.
+              </p>
+
               <p><strong>Path aliases</strong> make imports cleaner:</p>
               <pre>{
   <span class="str">"compilerOptions"</span>: {
-    <span class="str">"baseUrl"</span>: <span class="str">"."</span>,
     <span class="str">"paths"</span>: {
       <span class="str">"@/*"</span>: [<span class="str">"./src/*"</span>],
       <span class="str">"@components/*"</span>: [<span class="str">"./src/components/*"</span>],
@@ -2895,7 +2906,7 @@ _.<span class="fn">chunk</span>([<span class="num">1</span>, <span class="num">2
 
               <p><strong>Common use cases for decorators:</strong></p>
               <pre><span class="cm">// Validation, logging, access control, memoization</span>
-<span class="cm">// Popular libraries using decorators:</span>
+<span class="cm">// Popular libraries (these still use legacy experimentalDecorators):</span>
 <span class="cm">// - NestJS (controllers, services, guards)</span>
 <span class="cm">// - TypeORM (entity columns, relations)</span>
 <span class="cm">// - class-validator (validation rules)</span>
@@ -3016,7 +3027,7 @@ _.<span class="fn">chunk</span>([<span class="num">1</span>, <span class="num">2
                 <strong>React.FC vs function declaration</strong> — prefer
                 regular functions:
               </p>
-              <pre><span class="cm">// React.FC — adds children implicitly, but considered legacy</span>
+              <pre><span class="cm">// React.FC — works, but no implicit children since React 18; plain functions are simpler</span>
 <span class="kw">const</span> Badge: <span class="tp">React.FC</span>&lt;<span class="tp">BadgeProps</span>&gt; = ({ label }) =&gt; {
   <span class="kw">return</span> &lt;span&gt;{label}&lt;/span&gt;;
 };
@@ -3535,7 +3546,9 @@ timerRef.current = window.<span class="fn">setTimeout</span>(() =&gt; {}, <span 
               <p>
                 <code>forwardRef</code> lets parent components pass a ref
                 through to a child's DOM element. Typing it correctly requires
-                specifying both the ref type and the props type.
+                specifying both the ref type and the props type. In React 19 you
+                can skip it: function components receive <code>ref</code> as a
+                normal prop, and <code>forwardRef</code> is planned for deprecation.
               </p>
 
               <pre><span class="cm">// forwardRef — first generic is ref type, second is props</span>
@@ -4160,7 +4173,8 @@ inputRef.current?.<span class="fn">focus</span>(); <span class="cm">// fully typ
               <p>
                 Next.js middleware runs before every matched request. It's
                 defined in a single <code>middleware.ts</code> file at the
-                project root.
+                project root. In Next.js 16 it is renamed <code>proxy.ts</code>
+                and the exported function <code>proxy</code>; the types stay the same.
               </p>
 
               <pre><span class="cm">// middleware.ts</span>
@@ -4998,7 +5012,9 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
         }
 
         /* ═══ Section / topic completion (localStorage) ═══ */
-        var RM_CHECK_STORAGE = "ts-roadmap-checklist-v1";
+        // Topics are keyed by their English name, so topics can be added or reordered without shifting saved ticks.
+        var RM_CHECK_STORAGE = "ts-roadmap-checklist-v2";
+        var RM_CHECK_STORAGE_V1 = "ts-roadmap-checklist-v1"; // keyed "phaseIndex-topicIndex"
         var RM_PHASE_ACCENTS = [
           "#534ab7",
           "#0f6e56",
@@ -5008,19 +5024,36 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
           "#3b6d11",
         ];
 
-        function rmTopicKey(pi, ti) {
-          return pi + "-" + ti;
+        function rmTopicKey(topicEl) {
+          return topicEl.getAttribute("data-rm-key");
+        }
+
+        function rmRead(storageKey) {
+          try {
+            var o = JSON.parse(localStorage.getItem(storageKey));
+            return o && typeof o === "object" ? o : null;
+          } catch (ex) {
+            return null;
+          }
         }
 
         function rmGetState() {
-          try {
-            var raw = localStorage.getItem(RM_CHECK_STORAGE);
-            if (!raw) return {};
-            var o = JSON.parse(raw);
-            return o && typeof o === "object" ? o : {};
-          } catch (ex) {
-            return {};
+          return rmRead(RM_CHECK_STORAGE) || {};
+        }
+
+        // One-time migration: translate v1 "pi-ti" keys into topic names (v1 had the current topic order).
+        function rmMigrateV1(phases) {
+          if (rmRead(RM_CHECK_STORAGE)) return;
+          var old = rmRead(RM_CHECK_STORAGE_V1);
+          if (!old) return;
+          var state = {};
+          for (var pi = 0; pi < phases.length; pi++) {
+            var topics = phases[pi].querySelectorAll(".phase-body .topic");
+            for (var ti = 0; ti < topics.length; ti++) {
+              if (old[pi + "-" + ti] === true) state[rmTopicKey(topics[ti])] = true;
+            }
           }
+          rmSetState(state);
         }
 
         function rmSetState(state) {
@@ -5085,7 +5118,7 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
               );
               if (inp) {
                 inputs.push(inp);
-                inp.checked = state[rmTopicKey(pi, ti)] === true;
+                inp.checked = state[rmTopicKey(topics[ti])] === true;
               }
             }
             rmApplyPhaseProgress(phase, inputs);
@@ -5116,6 +5149,9 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
             var topics = phase.querySelectorAll(".phase-body .topic");
             for (var ti = 0; ti < topics.length; ti++) {
               var topic = topics[ti];
+              // read the English name now: the language switch rewrites .topic-name later
+              var nameEl = topic.querySelector(".topic-name");
+              topic.setAttribute("data-rm-key", nameEl ? nameEl.textContent.trim() : pi + "-" + ti);
               var th = topic.querySelector(".topic-header");
               if (!th || th.querySelector(".rm-check-wrap")) continue;
               var tRow = rmCreateCheckboxRow("topic", pi, ti);
@@ -5125,6 +5161,7 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
             }
           }
 
+          rmMigrateV1(phases);
           rmApplyStoredState(rmGetState());
 
           roadmap.addEventListener(
@@ -5143,9 +5180,8 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
                 var twrap = el.closest(".rm-check-wrap");
                 if (!twrap) return;
                 var pi = parseInt(twrap.getAttribute("data-rm-pi"), 10);
-                var ti = parseInt(twrap.getAttribute("data-rm-ti"), 10);
                 var st = rmGetState();
-                var key = rmTopicKey(pi, ti);
+                var key = rmTopicKey(el.closest(".topic"));
                 if (el.checked) st[key] = true;
                 else delete st[key];
                 rmSetState(st);
@@ -5175,7 +5211,7 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
                   );
                   if (!inp) continue;
                   inp.checked = checked;
-                  var key = rmTopicKey(piP, j);
+                  var key = rmTopicKey(tops[j]);
                   if (checked) st[key] = true;
                   else delete st[key];
                 }
@@ -5489,6 +5525,7 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
             "<strong>Kovarianslik</strong> deganda kichik tip kutilgan joyda ishlatilishi mumkinligi tushuniladi. <strong>Kontravarianslik</strong> esa teskari — katta tip kichik tip o'rniga ishlatilishi mumkin (funksiya parametrlarida):",
             "<strong>Ortiqcha xususiyat tekshiruvi</strong> faqat to'g'ridan-to'g'ri tayinlangan ob'ekt literallariga qo'llaniladi:",
             "<code>tsconfig.json</code> fayli TypeScript kodingizni qanday kompilyatsiya qilishini boshqaradi. Bilishingiz kerak bo'lgan eng muhim opsiyalar:",
+            "<strong>TypeScript 6.0 va 7.0 (2026):</strong> 7.0 — Go tilida qayta yozilgan kompilyator (ko'pincha taxminan 10 barobar tezroq) va u 6.0 eskirgan deb belgilagan opsiyalarni <strong>olib tashlaydi</strong>: <code>target: \"ES5\"</code>, <code>moduleResolution: \"node\"</code> (node10), <code>baseUrl</code>, <code>outFile</code>, hamda <code>amd</code>/<code>umd</code>/<code>system</code> modul qiymatlari. Vite/Next.js uchun <code>\"bundler\"</code>, Node.js uchun <code>\"module\": \"NodeNext\"</code> ishlating. Yo'l taxalluslari uchun faqat <code>paths</code> yetarli.",
             "<strong>Yo'l taxalluslari</strong> import'larni toza qiladi:",
             "<strong><code>strict: true</code> nimalarni yoqadi:</strong>",
             "Dekoratorlar klasslar, metodlar yoki xususiyatlarni o'zgartiradigan funksiyalar. TypeScript 5 TC39 3-bosqich dekoratorlarni qo'llab-quvvatlaydi — standart JavaScript xususiyati.",
@@ -5508,13 +5545,13 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
             "TypeScript bilan React Context kontekst qiymatini ehtiyotkorlik bilan tiplashni talab qiladi. Tavsiya etilgan naqsh boshlang'ich qiymat sifatida <code>null</code> dan qochadi va maxsus hook taqdim etadi.",
             "Zod TypeScript'ning kompilyatsiya vaqtidagi tiplari va runtime tekshiruvi orasidagi bo'shliqni to'ldiradi. Sxemani bir marta aniqlab, ham TypeScript tipini, ham runtime tekshiruvchisini olasiz.",
             "<strong>React Hook Form bilan:</strong>",
-            "<code>forwardRef</code> ota komponentlarga ref'ni bola komponentning DOM elementiga o'tkazish imkonini beradi. Uni to'g'ri tiplash alohida e'tibor talab qiladi.",
+            "<code>forwardRef</code> ota komponentlarga ref'ni bola komponentning DOM elementiga o'tkazish imkonini beradi. Uni to'g'ri tiplash alohida e'tibor talab qiladi. React 19 da undan voz kechish mumkin: funksiya komponentlar <code>ref</code> ni oddiy prop sifatida oladi, <code>forwardRef</code> esa kelajakda eskirgan deb belgilanadi.",
             "<strong>Polimorfik komponentlar</strong> — <code>as</code> prop naqshi komponentga turli HTML elementlar sifatida to'g'ri prop tiplari bilan renderlanish imkonini beradi:",
             "<strong>ComponentProps yordamchilari</strong> — mahalliy elementlar yoki komponentlardan props'larni ajratib oladi:",
             "App Router fayl tizimi konvensiyalarini sahifalar, layout'lar va yo'l parametrlari uchun maxsus TypeScript tiplari bilan ishlatadi.",
             "<strong>Layout tiplari:</strong>",
             "<strong>Tiplangan params bilan generateMetadata:</strong>",
-            "App Router'da komponentlar <strong>standart holatda Server Component'lardir</strong>. Ular serverda ishlaydi, asinxron bo'lishi mumkin va backend resurslarga to'g'ridan-to'g'ri kirishi mumkin.",
+            "App Router'da komponentlar <strong>standart holatda Server Component'lardir</strong>. Ular serverda ishlaydi, asinxron bo'lishi mumkin va backend resurslarga to'g'ridan-to'g'ri kirishi mumkin. Client Component'lar <code>\"use client\"</code> dan foydalanadi va brauzerda ishlaydi.",
             "<strong>Client Component</strong> — interaktivlik, hook'lar, brauzer API'lari uchun:",
             "<strong>Naqsh: Server oladi, Client interaktivlikni boshqaradi:</strong>",
             "App Router'dagi Route handler'lar <code>route.ts</code> fayllaridan foydalanadi va HTTP metod funksiyalarini (GET, POST va h.k.) eksport qiladi.",
@@ -5523,7 +5560,7 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
             "<strong>Client Component'da useActionState bilan ishlatish:</strong>",
             "Next.js <code>fetch</code> API'ni keshlash va qayta tekshirish opsiyalari bilan kengaytiradi. Fetch funksiyalaringizni tiplash butun ilovangizdagi tip xavfsizligini ta'minlaydi.",
             "<strong>Parallel ma'lumotlarni olish:</strong>",
-            "Next.js middleware har bir mos kelgan so'rovdan oldin ishlaydi. U loyiha ildizidagi bitta <code>middleware.ts</code> faylida aniqlanadi.",
+            "Next.js middleware har bir mos kelgan so'rovdan oldin ishlaydi. U loyiha ildizidagi bitta <code>middleware.ts</code> faylida aniqlanadi. Next.js 16 da fayl <code>proxy.ts</code> ga, eksport qilinadigan funksiya esa <code>proxy</code> ga o'zgartirildi; tiplar o'zgarmaydi.",
             "<strong>Ilg'or: cookie'larni o'rnatish va geolokatsiya:</strong>",
             "Maqsad — API javobingizdan UI komponentlarigacha oqadigan yagona tip ta'rifi — takrorlanish yo'q, tip xavfsizligi buzilmaydi.",
             "<strong>Naqsh: Kirish uchun DTO'lar, chiqish uchun entity'lar:</strong>",
@@ -5534,7 +5571,7 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
             "TypeScript try/catch'dan tashqari kuchli xatolarni boshqarish naqshlarini yoqadi. <strong>Result tipi</strong> xatolarni tip tizimining aniq qismi qiladi.",
             "<strong>Maxsus xato klasslari</strong> farqlanuvchi birlashmalar bilan:",
             "<strong>To'liq tekshiruv</strong> <code>never</code> bilan:",
-            "ESLint <code>@typescript-eslint</code> bilan TypeScript kompilatori o'tkazib yuboradigan naqshlarni ushlaydi — foydalanilmagan o'zgaruvchilar, xavfli <code>any</code> tiplar va kutilmagan <code>await</code>lar kabi.",
+            "ESLint <code>@typescript-eslint</code> bilan TypeScript kompilatori o'tkazib yuboradigan naqshlarni ushlaydi — foydalanilmagan o'zgaruvchilar, xavfli <code>any</code> tiplar va await qilinmagan promise'lar (floating promises) kabi.",
             "<strong>Yoqish kerak bo'lgan muhim qoidalar:</strong>",
             "<strong>Brendlangan tiplar</strong> bir xil primitiv tipni bo'lishuvchi qiymatlarni aralashib ketishini oldini oladi (masalan, userId va postId):",
             "<strong>Builder naqshi</strong> — tip-xavfsiz fluent API:",
@@ -5952,9 +5989,9 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
             '// const opts: Options = { color: "red", size: 10 }; // Xato!',
             "// O'zgaruvchi orqali — ortiqcha xususiyatlarga ruxsat (strukturaviy tiplash)",
             "// OK — `color` bor",
-            '// JS maqsad versiyasi — zamonaviy Node uchun "ES2022", eski brauzerlar uchun "ES5"',
-            '// Module tizimi — zamonaviy uchun "ESNext", Node uchun "CommonJS"',
-            '// TS modullarni qanday topadi — Vite/Webpack uchun "bundler", Node uchun "node"',
+            '// JS maqsad versiyasi — "ES2022" xavfsiz zamonaviy tanlov ("ES5" TS 7 da olib tashlangan)',
+            '// Module tizimi — bundler uchun "ESNext", Node.js uchun "NodeNext"',
+            '// TS modullarni qanday topadi — Vite/Next.js uchun "bundler" ("node" TS 7 da olib tashlangan)',
             "// strict'ni HAR DOIM yoqing — u barcha strict tekshiruvlarni yoqadi",
             "// Kompilyatsiya qilingan JS uchun chiqish papkasi",
             "// Manba fayllarining ildizi",
@@ -5973,7 +6010,7 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
             '// Loglar: "Calling add with [2, 3]"',
             '// Loglar: "add returned 5"',
             "// Validatsiya, logging, kirish nazorati, memoization",
-            "// Dekoratorlardan foydalanadigan mashhur kutubxonalar:",
+            "// Mashhur kutubxonalar (ular hali ham eski experimentalDecorators'dan foydalanadi):",
             "// - NestJS (controller'lar, service'lar, guard'lar)",
             "// - TypeORM (entity ustunlari, aloqalar)",
             "// - class-validator (validatsiya qoidalari)",
@@ -5988,7 +6025,7 @@ bus.<span class="fn">emit</span>(<span class="str">"error"</span>, { message: <s
             "// Afzal: tiplangan props bilan oddiy funksiya",
             "// string'lar, elementlar, fragment'lar va h.k.",
             "// PropsWithChildren qisqa shakli",
-            "// React.FC — children'ni implicit qo'shadi, lekin legacy hisoblanadi",
+            "// React.FC — ishlaydi, lekin React 18 dan beri children implicit emas; oddiy funksiyalar soddaroq",
             "// Afzal — aniq, yashirin xatti-harakatlar yo'q",
             "// Native HTML element props'larini kengaytirish",
             "// useState — boshlang'ich qiymatdan aniqlanadi",
